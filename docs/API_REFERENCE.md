@@ -15,6 +15,7 @@ Base URL for local development is `http://127.0.0.1:8000`. [OpenAPI UI](http://1
 | POST | `/api/{business}/knowledge` | Multipart field `file` with UTF-8 text, Markdown or a text PDF. Returns document ID. |
 | DELETE | `/api/{business}/knowledge/{document}` | Removes chunks for that tenant and document ID. |
 | GET | `/api/{business}/records` | Conversations, leads, appointments, and metrics. |
+| GET | `/api/{business}/leads.csv` | Leads as a CSV download, highest score first. |
 | PATCH | `/api/{business}/leads/{identifier}` | Status JSON with `new`, `contacted`, `qualified`, `converted`, or `lost`. |
 | POST | `/api/{business}/appointments/{session}/propose` | JSON `slot` with an ISO 8601 datetime and timezone offset. |
 | POST | `/api/{business}/appointments/{session}/confirm` | Same selected slot. Returns a persisted appointment or pending approval. |

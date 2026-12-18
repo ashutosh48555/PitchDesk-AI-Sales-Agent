@@ -1,11 +1,13 @@
+import csv
 import hashlib
 import hmac
+import io
 import os
 import re
 from typing import Literal
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, UploadFile
 from langchain_core.exceptions import OutputParserException
 from openai import OpenAIError
 from pydantic import BaseModel, Field
@@ -231,6 +233,26 @@ def records(item: Business = Depends(tenant), db: Session = Depends(database)):
             "metrics": {"Conversations": len(conversations), "Leads": len(leads),
                         "Appointments": len(appointments), "Qualified leads": sum(lead.score >= 70 for lead in leads)}}
 
+
+def csv_cell(value):
+    # Customer text that starts like a formula must not run when staff open the file in Excel.
+    value = str(value)
+    return "'" + value if value.startswith(("=", "+", "-", "@", "\t", "\r")) else value
+
+
+@router.get("/{business}/leads.csv")
+def export_leads(item: Business = Depends(tenant), db: Session = Depends(database)):
+    leads = db.scalars(select(Lead).where(Lead.business == item.id).order_by(Lead.score.desc(), Lead.email))
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["email", "name", "need", "budget", "timeline", "score", "status"])
+    for lead in leads:
+        writer.writerow([csv_cell(value) for value in (
+            lead.email, *(lead.profile.get(key, "") for key in ("name", "need", "budget", "timeline")),
+            lead.score, lead.status,
+        )])
+    return Response(output.getvalue(), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="leads.csv"'})
 
 
 class LeadStatus(BaseModel):
