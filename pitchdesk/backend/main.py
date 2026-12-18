@@ -3,9 +3,9 @@ import json
 import os
 import re
 from collections import Counter
-from threading import Lock
 from contextlib import asynccontextmanager
 from pathlib import Path
+from threading import Lock
 
 from dotenv import load_dotenv
 from fastapi import FastAPI

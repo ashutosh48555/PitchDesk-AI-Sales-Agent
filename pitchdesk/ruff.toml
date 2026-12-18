@@ -1,0 +1,11 @@
+line-length = 160
+
+[lint]
+select = ["E", "F", "I", "B"]
+# FastAPI declares dependencies as parameter defaults.
+ignore = ["B008"]
+
+[lint.per-file-ignores]
+# Long demo text and model-matching patterns read better on one line.
+"backend/agent.py" = ["E501"]
+"backend/knowledge.py" = ["E501"]

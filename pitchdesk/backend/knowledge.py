@@ -10,7 +10,6 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pypdf import PdfReader
 from qdrant_client import QdrantClient, models
 
-
 logger = logging.getLogger(__name__)
 
 DEMO_KNOWLEDGE = {
