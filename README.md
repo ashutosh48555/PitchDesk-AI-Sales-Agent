@@ -123,6 +123,7 @@ cd pitchdesk && python -m evals.retrieval
 | Chunk size / overlap | Right course in first result | Right course in top 4 |
 | --- | --- | --- |
 | 900 / 120 | 68.9% | 87.8% |
+| 400 / 60 (current) | 81.1% | 94.4% |
 
 These figures use the offline hashing embeddings from mock mode. They are a keyword baseline and do not describe Gemini or OpenAI embeddings.
 

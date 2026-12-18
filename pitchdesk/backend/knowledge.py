@@ -44,7 +44,7 @@ class Knowledge:
         self.client = QdrantClient(path=str(path))
         self.embeddings = embeddings
         self.lock = RLock()
-        self.splitter = RecursiveCharacterTextSplitter(chunk_size=900, chunk_overlap=120)
+        self.splitter = RecursiveCharacterTextSplitter(chunk_size=400, chunk_overlap=60)
 
     def filter(self, business, document=None):
         fields = {"business": business}
