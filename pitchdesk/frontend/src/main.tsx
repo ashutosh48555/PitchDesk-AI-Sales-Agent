@@ -57,7 +57,7 @@ function Page({title, subtitle, children}:{title:string; subtitle:string; childr
 function Empty({children}:{children:ReactNode}) { return <p className="empty">{children}</p>; }
 
 function App() {
-  const [token,setToken] = useState(sessionStorage.getItem("vt-token") || "");
+  const [token,setToken] = useState(sessionStorage.getItem("pitchdesk-token") || "");
   const [entry,setEntry] = useState(token);
   const [businesses,setBusinesses] = useState<Business[]>([]);
   const [selected,setSelected] = useState("");
@@ -75,7 +75,7 @@ function App() {
       const detail = (await response.json().catch(() => ({}))).detail;
       throw new Error(typeof detail === "string" ? detail : Array.isArray(detail) ? detail.map(item=>item.msg).join(", ") : "Request failed (" + response.status + ")");
     }
-    return (response.status === 204 ? undefined : response.headers.get("content-type")?.startsWith("audio/") ? await response.blob() : await response.json()) as T;
+    return (response.status === 204 ? undefined : /^(audio\/|text\/csv)/.test(response.headers.get("content-type") || "") ? await response.blob() : await response.json()) as T;
   }
   const refresh = async (id = selected) => {
     const value = await api<Records>("/api/" + id + "/records");
@@ -88,7 +88,7 @@ function App() {
   useEffect(() => {
     if (!token) return;
     api<Business[]>("/api/businesses").then(items => {setBusinesses(items); setSelected(items[0]?.id || "");})
-      .catch(error => {setError(errorText(error)); setToken(""); sessionStorage.removeItem("vt-token");});
+      .catch(error => {setError(errorText(error)); setToken(""); sessionStorage.removeItem("pitchdesk-token");});
   }, [token]);
   useEffect(() => {
     activeBusiness.current = selected;
@@ -97,7 +97,7 @@ function App() {
   }, [selected]);
   async function connect(event:FormEvent) {
     event.preventDefault(); setConnecting(true); setError("");
-    try { await api<Business[]>("/api/businesses", {}, entry); sessionStorage.setItem("vt-token", entry); setToken(entry); }
+    try { await api<Business[]>("/api/businesses", {}, entry); sessionStorage.setItem("pitchdesk-token", entry); setToken(entry); }
     catch (error) {setError(errorText(error));}
     finally {setConnecting(false);}
   }
@@ -114,14 +114,14 @@ function App() {
         {businesses.map(item=><option key={item.id} value={item.id}>{item.config.name}</option>)}
       </select></div>
       <nav>{navigation.map(([link,label,Icon])=><NavLink key={link} to={link} end={link==="/"}><Icon size={18}/>{label}</NavLink>)}</nav>
-      <button className="signout" onClick={()=>{sessionStorage.removeItem("vt-token");setToken("");setBusinesses([]);setSelected("");setEntry("");setError("");}}>Disconnect</button>
+      <button className="signout" onClick={()=>{sessionStorage.removeItem("pitchdesk-token");setToken("");setBusinesses([]);setSelected("");setEntry("");setError("");}}>Disconnect</button>
     </aside>
     <main className="main"><div className="topbar"><span>{business.config.industry} workspace</span><span className="mode"><i/>{mode === "mock" ? "Mock development mode" : mode === "live" ? "Live AI mode" : mode}</span></div>
       {error && <div className="error" role="alert">{error} <button onClick={()=>setError("")}>Dismiss</button></div>}
       <div className="content" key={business.id}><Routes>
         <Route path="/" element={<Overview records={records}/>}/>
         <Route path="/playground" element={<Playground api={api} path={path} mode={mode} refresh={refresh}/>}/>
-        <Route path="/leads" element={<Leads records={records} onStatus={async (id,status)=>{try {await api(path+"/leads/"+id,body({status},"PATCH")); await refresh();} catch(error){setError(errorText(error));}}}/>}/>
+        <Route path="/leads" element={<Leads records={records} onExport={async ()=>{try {download(await api<Blob>(path+"/leads.csv"),"leads.csv");} catch(error){setError(errorText(error));}}} onStatus={async (id,status)=>{try {await api(path+"/leads/"+id,body({status},"PATCH")); await refresh();} catch(error){setError(errorText(error));}}}/>}/>
         <Route path="/conversations" element={<Conversations records={records}/>}/>
         <Route path="/appointments" element={<Appointments records={records} decide={async (id,decision)=>{try {await api(path+"/appointments/"+id+"/decision/"+decision,{method:"POST"}); await refresh();} catch(error){setError(errorText(error));}}}/>}/>
         <Route path="/knowledge" element={<Knowledge api={api} path={path}/>}/>
@@ -260,14 +260,23 @@ function Playground({api,path,mode,refresh}:{api:Api;path:string;mode:string;ref
   </Page>;
 }
 
-function Leads({records,onStatus}:{records?:Records;onStatus:(id:string,status:string)=>Promise<void>}) {
+function download(file:Blob, name:string) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+function Leads({records,onExport,onStatus}:{records?:Records;onExport:()=>Promise<void>;onStatus:(id:string,status:string)=>Promise<void>}) {
   return <Page title="Leads" subtitle="Review customer details, qualification scores and CRM status."><section className="panel">
     {!records?.leads.length ? <Empty>No leads yet. A customer email in the Playground creates a lead.</Empty> :
+    <><div className="panel-heading"><h2>All leads</h2><button onClick={()=>void onExport()}>Export CSV</button></div>
     <div className="table-wrap"><table><thead><tr><th>Contact</th><th>Need</th><th>Qualification</th><th>Status</th></tr></thead>
       <tbody>{records.leads.map(lead=><tr key={lead.id}><td><strong>{lead.profile.name||lead.email}</strong><small>{lead.email}</small></td><td>{lead.profile.need||"—"}</td>
       <td><strong>{lead.score}/100</strong><small>{Object.entries(lead.reasons).map(([field,points])=>field+" +"+points).join(" · ")}</small></td>
       <td><select aria-label={"Status for "+lead.email} value={lead.status} onChange={event=>void onStatus(lead.id,event.target.value)}>{["new","contacted","qualified","converted","lost"].map(status=><option key={status}>{status}</option>)}</select></td>
-      </tr>)}</tbody></table></div>}
+      </tr>)}</tbody></table></div></>}
   </section></Page>;
 }
 
