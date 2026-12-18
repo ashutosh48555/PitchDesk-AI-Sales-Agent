@@ -111,6 +111,21 @@ The Academy sync generates knowledge documents and product URLs from the same co
 
 The browser workflow above has been exercised with a live provider against isolated data. Mock mode is intended for local smoke tests and deterministic backend checks. See the [reproducible demo steps](docs/SETUP.md#demonstrate-the-workflow). The repository ships a runnable demo and architecture diagrams.
 
+## Retrieval evaluation
+
+`evals/retrieval.py` asks 90 questions (3 for each of the 30 demo courses) and checks whether the retrieved text contains the right course.
+
+```bash
+node scripts/knowledge.mjs
+cd pitchdesk && python -m evals.retrieval
+```
+
+| Chunk size / overlap | Right course in first result | Right course in top 4 |
+| --- | --- | --- |
+| 900 / 120 | 68.9% | 87.8% |
+
+These figures use the offline hashing embeddings from mock mode. They are a keyword baseline and do not describe Gemini or OpenAI embeddings.
+
 ## Technical documentation
 
 - [One-page project report and interactive workflow](docs/PROJECT_REPORT.md)
