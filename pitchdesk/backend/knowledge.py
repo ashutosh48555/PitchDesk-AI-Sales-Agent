@@ -29,14 +29,14 @@ def mock_embedding(text):
 
 
 def extract_text(name, content):
-    if name.lower().endswith(".txt"):
+    if name.lower().endswith((".txt", ".md")):
         return content.decode("utf-8-sig")
     if name.lower().endswith(".pdf"):
         reader = PdfReader(io.BytesIO(content))
         if reader.is_encrypted or len(reader.pages) > 100:
             raise ValueError("Upload an unencrypted PDF of at most 100 pages")
         return "\n".join(page.extract_text() for page in reader.pages)
-    raise ValueError("Upload a UTF-8 text file or PDF")
+    raise ValueError("Upload a UTF-8 text file, Markdown file or PDF")
 
 
 class Knowledge:

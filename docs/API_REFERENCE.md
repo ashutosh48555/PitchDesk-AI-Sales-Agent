@@ -12,7 +12,7 @@ Base URL for local development is `http://127.0.0.1:8000`. [OpenAPI UI](http://1
 | PUT | `/api/businesses/{business}` | Full business configuration JSON. |
 | POST | `/api/{business}/chat` | Message and optional conversation session ID. Returns reply, structured recommendations, scoring, slots, and inspection metadata. |
 | GET | `/api/{business}/knowledge` | Indexed document IDs, names, and chunk counts. |
-| POST | `/api/{business}/knowledge` | Multipart field `file` with UTF-8 text or a text PDF. Returns document ID. |
+| POST | `/api/{business}/knowledge` | Multipart field `file` with UTF-8 text, Markdown or a text PDF. Returns document ID. |
 | DELETE | `/api/{business}/knowledge/{document}` | Removes chunks for that tenant and document ID. |
 | GET | `/api/{business}/records` | Conversations, leads, appointments, and metrics. |
 | PATCH | `/api/{business}/leads/{identifier}` | Status JSON with `new`, `contacted`, `qualified`, `converted`, or `lost`. |

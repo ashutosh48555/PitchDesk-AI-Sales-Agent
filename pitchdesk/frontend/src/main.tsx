@@ -305,7 +305,7 @@ function Knowledge({api,path}:{api:Api;path:string}) {
   }
   return <Page title="Knowledge Base" subtitle="Manage the business documents the agent uses to ground its answers.">
     {error&&<p className="error" role="alert">{error}</p>}
-    <section className="panel"><div className="panel-heading"><h2>Documents</h2><label className="upload"><Plus size={17}/> Upload document<input aria-label="Upload PDF or text document" type="file" accept=".pdf,.txt" disabled={busy} onChange={event=>{const file=event.target.files?.[0];event.target.value="";if(file){const form=new FormData();form.set("file",file);void change(()=>api(path+"/knowledge",{method:"POST",body:form}));}}}/></label></div>
+    <section className="panel"><div className="panel-heading"><h2>Documents</h2><label className="upload"><Plus size={17}/> Upload document<input aria-label="Upload PDF or text document" type="file" accept=".pdf,.txt,.md" disabled={busy} onChange={event=>{const file=event.target.files?.[0];event.target.value="";if(file){const form=new FormData();form.set("file",file);void change(()=>api(path+"/knowledge",{method:"POST",body:form}));}}}/></label></div>
     {documents.length ? documents.map(item=><div className="item split" key={item.id}><div><strong>{item.source}</strong><small>{item.chunks} indexed chunks</small></div><button disabled={busy} onClick={()=>void change(()=>api(path+"/knowledge/"+item.id,{method:"DELETE"}))}>Remove</button></div>) : <Empty>Upload a text file or PDF up to 5 MB.</Empty>}
     </section>
   </Page>;

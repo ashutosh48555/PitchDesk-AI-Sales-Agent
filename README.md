@@ -54,7 +54,7 @@ flowchart LR
     Qualify --> Respond --> Persist["API persists the turn"]
 ```
 
-Uploaded text and text PDFs are split into overlapping chunks, embedded, and written to the tenant's vector index. Retrieval searches the appropriate tenant with a context-aware query. The model sees evidence and available catalogue metadata. It produces a concise reply and product IDs, and the server resolves those IDs to verified URLs. Turn Inspection retains the route, provider, model, and matched sources. The widget receives customer-facing reply fields.
+Uploaded text, Markdown and text PDFs are split into overlapping chunks, embedded, and written to the tenant's vector index. Retrieval searches the appropriate tenant with a context-aware query. The model sees evidence and available catalogue metadata. It produces a concise reply and product IDs, and the server resolves those IDs to verified URLs. Turn Inspection retains the route, provider, model, and matched sources. The widget receives customer-facing reply fields.
 
 ### Appointment workflow
 
